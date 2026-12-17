@@ -41,8 +41,7 @@ export default class IdeaLedgerPlugin extends Plugin {
     this.registerView(BOARD_VIEW, (leaf) => new BoardView(leaf, this));
     this.registerView(DETAIL_VIEW, (leaf) => new DetailView(leaf, this));
     this.addSettingTab(new LedgerSettingTab(this));
-    this.addRibbonIcon("library", "Open idea shelf", () => this.actions.run(this.openView(SHELF_VIEW)));
-    this.addRibbonIcon("square-kanban", "Open idea board", () => this.actions.run(this.openView(BOARD_VIEW)));
+    this.addRibbonIcon("library", "Idea Ledger", () => this.actions.run(this.openLedger()));
     this.addCommands();
     this.app.workspace.onLayoutReady(() => this.addChild(this.index));
   }
@@ -86,6 +85,13 @@ export default class IdeaLedgerPlugin extends Plugin {
     this.data.shelvedEvidence[path] = evidencePaths(idea);
     await this.saveLedgerData();
     this.index.invalidate();
+  }
+
+  /** Returns to whichever view is already open, or starts on the board. */
+  private openLedger(): Promise<void> {
+    const shelfIsOpen = this.app.workspace.getLeavesOfType(SHELF_VIEW).length > 0;
+    const boardIsOpen = this.app.workspace.getLeavesOfType(BOARD_VIEW).length > 0;
+    return this.openView(shelfIsOpen && !boardIsOpen ? SHELF_VIEW : BOARD_VIEW);
   }
 
   async openView(type: LedgerView): Promise<void> {

@@ -17,7 +17,7 @@ Everything lives in ordinary note properties, so search, Dataview and Bases keep
 
 1. Run **New idea** from the command palette. To use a note you already have, run **Add this note to the ledger as an idea**.
 2. From an idea, run **Add evidence for this idea** or **Add evidence against this idea**. Selected text becomes the evidence. To use an existing note as evidence, open it and run **Link this note as evidence**.
-3. Run **Open shelf** to see where everything stands, and **Record verdict** when you've made up your mind.
+3. Click **Idea Ledger** in the left ribbon to see where everything stands. It opens on the board, and the switch at the top takes you to the shelf. Run **Record verdict** when you've made up your mind.
 
 Choose folders, an idea template, the stale age and board stages in the plugin's settings.
 
