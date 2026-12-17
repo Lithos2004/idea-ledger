@@ -96,6 +96,10 @@ npm run build
 
 To release, update the version in `manifest.json`, `package.json` and `versions.json`, then push a tag with the same version number. GitHub Actions builds the files into a draft release for you to check and publish.
 
+## Support
+
+Idea Ledger is free. If it helps you pick your next project, you can [leave a tip on Ko-fi](https://ko-fi.com/lithos2004).
+
 ## License
 
 [MIT](LICENSE)
