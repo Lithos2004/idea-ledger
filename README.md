@@ -13,6 +13,12 @@ Keep every idea on one shelf in Obsidian, with a status, a one-line verdict, and
 
 Everything lives in ordinary note properties, so search, Dataview and Bases keep working, and your notes stay readable if you remove the plugin.
 
+## Why I made it
+
+I use Idea Ledger to manage my own ideas. I have AI research them and add evidence over time, for and against, and that's what I use to decide which projects are viable.
+
+The plugin has no AI built in. Evidence is just Markdown notes, so you can write it yourself or use any assistant that can add notes to your vault.
+
 ## Get started
 
 1. Run **New idea** from the command palette. To use a note you already have, run **Add this note to the ledger as an idea**.
