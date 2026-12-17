@@ -15,7 +15,7 @@ Everything lives in ordinary note properties, so search, Dataview and Bases keep
 
 ## Why I made it
 
-I use Idea Ledger to manage my own ideas. I have AI research them and add evidence over time, for and against, and that's what I use to decide which projects are viable.
+I use Idea Ledger to manage my own ideas. Over time, I have AI research them and add evidence notes to my Obsidian vault, for and against each idea. That's what I use to decide which projects are viable.
 
 The plugin has no AI built in. Evidence is just Markdown notes, so you can write it yourself or use any assistant that can add notes to your vault.
 
