@@ -1,5 +1,6 @@
 import { PluginSettingTab, Setting } from "obsidian";
 import { DEFAULT_STAGES, parseStages } from "./core/board";
+import type { KnownEvidence } from "./core/nudge";
 import type { SelfWrite } from "./core/selfWrites";
 import type IdeaLedgerPlugin from "./main";
 
@@ -14,6 +15,7 @@ export interface LedgerSettings {
 export interface LedgerData {
   settings: LedgerSettings;
   selfWrites: Record<string, SelfWrite>;
+  shelvedEvidence: KnownEvidence;
 }
 
 export const DEFAULT_SETTINGS: LedgerSettings = {

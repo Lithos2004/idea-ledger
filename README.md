@@ -37,6 +37,12 @@ stale_after: 90d         # optional: 90d, 6w, 6m, 1y or never
 - **New** evidence was linked on a later day than `last_checked`. Dates have no time, so evidence added later on the day you record a verdict isn't marked new.
 - Editing a verdict on the shelf only rewords it. **Record verdict** also sets `last_checked`.
 
+## Shelved and dropped
+
+Both are hidden from the shelf by default. **Shelved** means "not now": when a shelved idea gains evidence, the bottom of the shelf points it out (up to three at a time). **Keep shelved** or Record verdict clears it until more evidence arrives. **Dropped** means "decided against", and stays quiet.
+
+The plugin remembers which evidence an idea had when it was shelved in its own data file, not in your notes.
+
 ## Board
 
 Use the Shelf / Board switch at the top of either view to flip between them.

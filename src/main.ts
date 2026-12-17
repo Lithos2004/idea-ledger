@@ -3,6 +3,7 @@ import { LedgerActions } from "./actions";
 import { BoardView, type Grouping } from "./boardView";
 import { DEFAULT_FILTER, type ShelfFilter } from "./core/filter";
 import type { Idea, Side } from "./core/ledger";
+import { evidencePaths, moveKnownPath, syncShelved } from "./core/nudge";
 import { DETAIL_VIEW, DetailView } from "./detailView";
 import { LedgerIndex } from "./index";
 import { IdeaPickerModal, PromptModal, SideModal, StageModal } from "./modals";
@@ -19,7 +20,7 @@ interface NoteCommand {
 }
 
 export default class IdeaLedgerPlugin extends Plugin {
-  data: LedgerData = { settings: { ...DEFAULT_SETTINGS }, selfWrites: {} };
+  data: LedgerData = { settings: { ...DEFAULT_SETTINGS }, selfWrites: {}, shelvedEvidence: {} };
   /** Kept until Obsidian closes, so switching views doesn't reset them. */
   readonly shelfFilter: ShelfFilter = { ...DEFAULT_FILTER, statuses: [...DEFAULT_FILTER.statuses] };
   boardGrouping: Grouping = "status";
@@ -31,6 +32,7 @@ export default class IdeaLedgerPlugin extends Plugin {
     this.data = {
       settings: { ...DEFAULT_SETTINGS, ...saved?.settings },
       selfWrites: { ...saved?.selfWrites },
+      shelvedEvidence: { ...saved?.shelvedEvidence },
     };
     this.index = new LedgerIndex(this);
     this.actions = new LedgerActions(this);
@@ -49,18 +51,41 @@ export default class IdeaLedgerPlugin extends Plugin {
     return this.saveData(this.data);
   }
 
-  forgetSelfWrite(path: string): void {
-    if (!(path in this.data.selfWrites)) return;
-    delete this.data.selfWrites[path];
+  forgetPath(path: string): void {
+    const { selfWrites, shelvedEvidence } = this.data;
+    if (!(path in selfWrites) && !(path in shelvedEvidence)) return;
+    delete selfWrites[path];
+    delete shelvedEvidence[path];
     this.actions.run(this.saveLedgerData());
   }
 
-  moveSelfWrite(oldPath: string, newPath: string): void {
+  movePath(oldPath: string, newPath: string): void {
     const record = this.data.selfWrites[oldPath];
-    if (!record) return;
-    delete this.data.selfWrites[oldPath];
-    this.data.selfWrites[newPath] = record;
+    const known = moveKnownPath(this.data.shelvedEvidence, oldPath, newPath);
+    if (!record && !known) return;
+    if (record) {
+      delete this.data.selfWrites[oldPath];
+      this.data.selfWrites[newPath] = record;
+    }
+    if (known) this.data.shelvedEvidence = known;
     this.actions.run(this.saveLedgerData());
+  }
+
+  /** Notes which evidence each idea had when it was shelved, however its status was changed. */
+  trackShelved(): void {
+    const known = syncShelved(this.index.all(), this.data.shelvedEvidence);
+    if (!known) return;
+    this.data.shelvedEvidence = known;
+    this.actions.run(this.saveLedgerData());
+  }
+
+  /** Clears the nudge for a shelved idea until more evidence arrives. */
+  async acknowledgeEvidence(path: string): Promise<void> {
+    const idea = this.index.get(path);
+    if (idea?.status !== "shelved") return;
+    this.data.shelvedEvidence[path] = evidencePaths(idea);
+    await this.saveLedgerData();
+    this.index.invalidate();
   }
 
   async openView(type: LedgerView): Promise<void> {

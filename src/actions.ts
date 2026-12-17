@@ -102,6 +102,7 @@ export class LedgerActions {
       fm.verdict = verdict;
       fm.last_checked = formatDay(today());
     });
+    await this.plugin.acknowledgeEvidence(idea.path);
   }
 
   /** Rewords the verdict without claiming the evidence was checked. */

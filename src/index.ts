@@ -37,7 +37,7 @@ export class LedgerIndex extends Component {
     this.registerEvent(
       metadataCache.on("deleted", (file) => {
         if (this.kinds.delete(file.path)) this.invalidate();
-        this.plugin.forgetSelfWrite(file.path);
+        this.plugin.forgetPath(file.path);
       }),
     );
     // Links can start or stop resolving when other notes come and go.
@@ -49,7 +49,7 @@ export class LedgerIndex extends Component {
         if (!kind) return;
         this.kinds.delete(oldPath);
         this.kinds.set(file.path, kind);
-        this.plugin.moveSelfWrite(oldPath, file.path);
+        this.plugin.movePath(oldPath, file.path);
         this.events.trigger("renamed", oldPath, file.path);
         this.invalidate();
       }),
@@ -79,6 +79,7 @@ export class LedgerIndex extends Component {
     if (this.notifyTimer !== null) return;
     this.notifyTimer = window.setTimeout(() => {
       this.notifyTimer = null;
+      this.plugin.trackShelved();
       this.events.trigger("changed");
     }, NOTIFY_DELAY_MS);
   }

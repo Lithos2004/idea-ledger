@@ -2,6 +2,7 @@ import { ItemView, type WorkspaceLeaf } from "obsidian";
 import { ageInDays, relativeDay, today, type Day } from "./core/dates";
 import { filterIdeas, type Basis, type ShelfFilter, type Window } from "./core/filter";
 import { STATUSES, type Idea } from "./core/ledger";
+import { findNudges, type Nudge } from "./core/nudge";
 import { capitalize } from "./core/text";
 import type IdeaLedgerPlugin from "./main";
 import { addNoteLink, addStatusSelect } from "./ui";
@@ -19,6 +20,7 @@ const BASES: Record<Basis, string> = {
   edited: "Edited only",
   surfaced: "Surfaced only",
 };
+const MAX_NUDGES = 3;
 const COLUMNS = ["Idea", "Status", "Verdict", "Evidence", "Stale", "Last touched", "Checked"];
 
 export class ShelfView extends ItemView {
@@ -133,7 +135,26 @@ export class ShelfView extends ItemView {
     if (hidden) {
       this.resultsEl.createEl("p", { cls: "idea-ledger-muted", text: `${hidden} hidden by status` });
     }
+    this.renderNudges(findNudges(ideas, this.plugin.data.shelvedEvidence));
     this.contentEl.scrollTop = scrollTop;
+  }
+
+  private renderNudges(nudges: Nudge[]): void {
+    if (!nudges.length) return;
+    const { actions } = this.plugin;
+    const section = this.resultsEl.createDiv({ cls: "idea-ledger-nudges" });
+    section.createEl("h4", { text: "Shelved, but there's new evidence" });
+    for (const { idea, newFor, newAgainst } of nudges.slice(0, MAX_NUDGES)) {
+      const row = section.createDiv({ cls: "idea-ledger-nudge" });
+      const open = row.createEl("button", { text: idea.title, attr: { "aria-label": `Review ${idea.title}` } });
+      open.addEventListener("click", () => actions.run(this.plugin.openDetail(idea.path)));
+      const counts = [newFor && `${newFor} new for`, newAgainst && `${newAgainst} new against`].filter(Boolean);
+      row.createSpan({ text: counts.join(" · ") });
+      const keep = row.createEl("button", { text: "Keep shelved", attr: { "aria-label": `Keep ${idea.title} shelved` } });
+      keep.addEventListener("click", () => actions.run(this.plugin.acknowledgeEvidence(idea.path)));
+    }
+    const more = nudges.length - MAX_NUDGES;
+    if (more > 0) section.createEl("p", { cls: "idea-ledger-muted", text: `And ${more} more` });
   }
 
   private emptyText(total: number, hidden: number): string {
