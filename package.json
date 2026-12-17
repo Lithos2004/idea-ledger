@@ -1,6 +1,6 @@
 {
   "name": "idea-ledger",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "An Obsidian shelf for your ideas, with evidence for and against each one.",
   "private": true,
   "type": "module",

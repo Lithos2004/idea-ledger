@@ -31,6 +31,8 @@ Choose folders, an idea template, the stale age and board stages in the plugin's
 
 Idea Ledger is free, works offline and needs no account. It makes no network requests and collects no data.
 
+To find your ideas and evidence, it checks the properties of every Markdown note in your vault. It only changes a note when you use one of its commands or controls.
+
 ## Note format
 
 An idea:

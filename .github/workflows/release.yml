@@ -6,6 +6,8 @@ on:
 
 permissions:
   contents: write
+  id-token: write
+  attestations: write
 
 jobs:
   release:
@@ -21,6 +23,13 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      - name: Attest the release files
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: |
+            main.js
+            manifest.json
+            styles.css
       - name: Create a draft release
         env:
           GH_TOKEN: ${{ github.token }}

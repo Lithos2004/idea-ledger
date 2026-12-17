@@ -1,8 +1,8 @@
 {
   "id": "idea-ledger",
   "name": "Idea Ledger",
-  "version": "0.3.0",
-  "minAppVersion": "1.4.4",
+  "version": "0.3.1",
+  "minAppVersion": "1.7.2",
   "description": "Keep every idea on one shelf with a status, a verdict, and the evidence for and against it.",
   "author": "Lithos2004",
   "authorUrl": "https://github.com/Lithos2004",
