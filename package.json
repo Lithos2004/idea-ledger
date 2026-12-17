@@ -1,0 +1,19 @@
+{
+  "name": "idea-ledger",
+  "version": "0.1.0",
+  "description": "An Obsidian shelf for your ideas, with evidence for and against each one.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "tsc --noEmit && node esbuild.config.mjs production",
+    "test": "vitest run"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "obsidian": "^1.16.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

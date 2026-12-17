@@ -1,0 +1,220 @@
+import { MarkdownView, Notice, Platform, Plugin, TFile, type Menu } from "obsidian";
+import { LedgerActions } from "./actions";
+import type { Idea, Side } from "./core/ledger";
+import { DETAIL_VIEW, DetailView } from "./detailView";
+import { LedgerIndex } from "./index";
+import { IdeaPickerModal, PromptModal, SideModal, StageModal } from "./modals";
+import { DEFAULT_SETTINGS, LedgerSettingTab, type LedgerData } from "./settings";
+import { SHELF_VIEW, ShelfView } from "./shelfView";
+
+interface NoteCommand {
+  id: string;
+  name: string;
+  icon: string;
+  appliesTo: (file: TFile) => boolean;
+  run: (file: TFile) => void;
+}
+
+export default class IdeaLedgerPlugin extends Plugin {
+  data: LedgerData = { settings: { ...DEFAULT_SETTINGS }, selfWrites: {} };
+  index!: LedgerIndex;
+  actions!: LedgerActions;
+
+  async onload(): Promise<void> {
+    const saved = (await this.loadData()) as Partial<LedgerData> | null;
+    this.data = {
+      settings: { ...DEFAULT_SETTINGS, ...saved?.settings },
+      selfWrites: { ...saved?.selfWrites },
+    };
+    this.index = new LedgerIndex(this);
+    this.actions = new LedgerActions(this);
+
+    this.registerView(SHELF_VIEW, (leaf) => new ShelfView(leaf, this));
+    this.registerView(DETAIL_VIEW, (leaf) => new DetailView(leaf, this));
+    this.addSettingTab(new LedgerSettingTab(this));
+    this.addRibbonIcon("library", "Open idea shelf", () => this.actions.run(this.openShelf()));
+    this.addCommands();
+    this.app.workspace.onLayoutReady(() => this.addChild(this.index));
+  }
+
+  saveLedgerData(): Promise<void> {
+    return this.saveData(this.data);
+  }
+
+  forgetSelfWrite(path: string): void {
+    if (!(path in this.data.selfWrites)) return;
+    delete this.data.selfWrites[path];
+    this.actions.run(this.saveLedgerData());
+  }
+
+  moveSelfWrite(oldPath: string, newPath: string): void {
+    const record = this.data.selfWrites[oldPath];
+    if (!record) return;
+    delete this.data.selfWrites[oldPath];
+    this.data.selfWrites[newPath] = record;
+    this.actions.run(this.saveLedgerData());
+  }
+
+  async openShelf(): Promise<void> {
+    const { workspace } = this.app;
+    const existing = workspace.getLeavesOfType(SHELF_VIEW)[0];
+    const leaf = existing ?? workspace.getLeaf("tab");
+    if (!existing) await leaf.setViewState({ type: SHELF_VIEW, active: true });
+    await workspace.revealLeaf(leaf);
+  }
+
+  async openDetail(path: string): Promise<void> {
+    const { workspace } = this.app;
+    const leaf =
+      workspace.getLeavesOfType(DETAIL_VIEW)[0] ??
+      // Phones have no room for a sidebar, so use a full tab there.
+      (Platform.isPhone ? workspace.getLeaf("tab") : workspace.getRightLeaf(false));
+    if (!leaf) return;
+    await leaf.setViewState({ type: DETAIL_VIEW, active: true, state: { path } });
+    await workspace.revealLeaf(leaf);
+  }
+
+  promptNewIdea(): void {
+    new PromptModal(
+      this.app,
+      { title: "New idea", placeholder: "What's the idea called?", submitLabel: "Create" },
+      (title) => this.actions.run(this.actions.createIdea(title)),
+    ).open();
+  }
+
+  promptVerdict(idea: Idea): void {
+    new PromptModal(
+      this.app,
+      {
+        title: `Verdict on "${idea.title}"`,
+        placeholder: "What do you think now, in one line?",
+        submitLabel: "Record",
+        value: idea.verdict,
+      },
+      (verdict) => this.actions.run(this.actions.recordVerdict(this.actions.file(idea.path), verdict)),
+    ).open();
+  }
+
+  private addCommands(): void {
+    this.addCommand({ id: "open-shelf", name: "Open shelf", callback: () => this.actions.run(this.openShelf()) });
+    this.addCommand({ id: "new-idea", name: "New idea", callback: () => this.promptNewIdea() });
+
+    const commands = this.noteCommands();
+    for (const command of commands) {
+      this.addCommand({
+        id: command.id,
+        name: command.name,
+        checkCallback: (checking) => {
+          const file = this.app.workspace.getActiveFile();
+          if (!file || !command.appliesTo(file)) return false;
+          if (!checking) command.run(file);
+          return true;
+        },
+      });
+    }
+
+    const fillMenu = (menu: Menu, file: TFile, available: NoteCommand[]) => {
+      for (const command of available.filter((candidate) => candidate.appliesTo(file))) {
+        menu.addItem((item) =>
+          item
+            .setTitle(`Idea Ledger: ${command.name.charAt(0).toLowerCase()}${command.name.slice(1)}`)
+            .setIcon(command.icon)
+            .onClick(() => command.run(file)),
+        );
+      }
+    };
+    this.registerEvent(
+      this.app.workspace.on("file-menu", (menu, file) => {
+        if (file instanceof TFile) fillMenu(menu, file, commands);
+      }),
+    );
+    this.registerEvent(
+      this.app.workspace.on("editor-menu", (menu, editor, view) => {
+        const evidenceCommands = commands.filter((command) => command.id.startsWith("add-evidence-"));
+        if (view.file && editor.somethingSelected()) fillMenu(menu, view.file, evidenceCommands);
+      }),
+    );
+  }
+
+  private noteCommands(): NoteCommand[] {
+    const isIdea = (file: TFile) => this.index.isIdea(file);
+    const isOtherNote = (file: TFile) => file.extension === "md" && !this.index.isIdea(file);
+    const withIdea = (file: TFile, use: (idea: Idea) => void) => {
+      const idea = this.index.get(file.path);
+      if (idea) use(idea);
+    };
+    const addEvidence = (side: Side): NoteCommand => ({
+      id: `add-evidence-${side}`,
+      name: `Add evidence ${side} this idea`,
+      icon: side === "for" ? "thumbs-up" : "thumbs-down",
+      appliesTo: isIdea,
+      run: (file) => this.actions.run(this.actions.addEvidence(file, side, this.selectionIn(file))),
+    });
+
+    return [
+      addEvidence("for"),
+      addEvidence("against"),
+      {
+        id: "link-as-evidence",
+        name: "Link this note as evidence",
+        icon: "link",
+        appliesTo: isOtherNote,
+        run: (file) => this.promptLink(file),
+      },
+      {
+        id: "mark-surfaced",
+        name: "Mark surfaced",
+        icon: "sunrise",
+        appliesTo: isIdea,
+        run: (file) =>
+          this.actions.run(
+            this.actions.markSurfaced(file).then(() => new Notice(`Marked "${file.basename}" as surfaced today.`)),
+          ),
+      },
+      {
+        id: "record-verdict",
+        name: "Record verdict",
+        icon: "gavel",
+        appliesTo: isIdea,
+        run: (file) => withIdea(file, (idea) => this.promptVerdict(idea)),
+      },
+      {
+        id: "set-stage",
+        name: "Set stage and next step",
+        icon: "list-checks",
+        appliesTo: (file) => isIdea(file) && this.index.get(file.path)?.status === "active",
+        run: (file) =>
+          withIdea(file, (idea) =>
+            new StageModal(this.app, idea, (stage, nextStep) =>
+              this.actions.run(this.actions.setStageAndNextStep(file, stage, nextStep)),
+            ).open(),
+          ),
+      },
+      {
+        id: "track-note",
+        name: "Add this note to the ledger as an idea",
+        icon: "library",
+        appliesTo: (file) => isOtherNote(file) && !this.index.isEvidence(file),
+        run: (file) => this.actions.run(this.actions.trackNote(file)),
+      },
+    ];
+  }
+
+  private promptLink(note: TFile): void {
+    const ideas = this.index.all();
+    if (!ideas.length) {
+      new Notice("There are no ideas in the ledger yet.");
+      return;
+    }
+    new IdeaPickerModal(this.app, ideas, (idea) => {
+      new SideModal(this.app, idea.title, (side) =>
+        this.actions.run(this.actions.linkEvidence(note, this.actions.file(idea.path), side)),
+      ).open();
+    }).open();
+  }
+
+  private selectionIn(file: TFile): string {
+    const view = this.app.workspace.getActiveViewOfType(MarkdownView);
+    return view?.file === file ? view.editor.getSelection() : "";
+  }
+}

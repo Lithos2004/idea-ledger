@@ -1,0 +1,9 @@
+{
+  "id": "idea-ledger",
+  "name": "Idea Ledger",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.4",
+  "description": "Keep every idea on one shelf with a status, a verdict, and the evidence for and against it.",
+  "author": "Bill",
+  "isDesktopOnly": false
+}
