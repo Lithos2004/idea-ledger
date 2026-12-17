@@ -81,7 +81,7 @@ export class LedgerActions {
     }
     await this.write(note, (fm) => {
       const existing = fm[side];
-      const links = Array.isArray(existing) ? existing : asText(existing) ? [existing] : [];
+      const links: unknown[] = Array.isArray(existing) ? existing : asText(existing) ? [existing] : [];
       fm.ledger = "evidence";
       fm[side] = [...links, this.linkTo(idea, note.path)];
       fm.linked = formatDay(today());

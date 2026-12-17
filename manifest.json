@@ -4,6 +4,7 @@
   "version": "0.3.0",
   "minAppVersion": "1.4.4",
   "description": "Keep every idea on one shelf with a status, a verdict, and the evidence for and against it.",
-  "author": "Bill",
-  "isDesktopOnly": false
+  "author": "Lithos2004",
+  "isDesktopOnly": false,
+  "authorUrl": "https://github.com/Lithos2004"
 }

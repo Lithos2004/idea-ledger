@@ -1,8 +1,29 @@
 # Idea Ledger
 
-An Obsidian plugin that keeps every idea on one shelf with a status, a one-line verdict, and the evidence for and against it. It flags evidence that has gone stale and evidence you haven't weighed yet.
+Keep every idea on one shelf in Obsidian, with a status, a one-line verdict, and the evidence for and against it. Idea Ledger helps you decide which of your own ideas deserve your next weekend.
 
-Everything is stored as ordinary properties in your notes, so search, Dataview and Bases keep working, and nothing is lost if you remove the plugin.
+![The shelf, with one idea's evidence open beside it](images/shelf.png)
+
+- **Shelf:** your recent ideas with their evidence counts, filtered by date, status, tag or text.
+- **Evidence:** any note can count for or against an idea. Old evidence is flagged as stale, and evidence you haven't weighed yet is marked new.
+- **Board:** drag ideas between statuses, or move active ones through stages such as Building and Testing.
+- **Nudges:** shelved ideas speak up when new evidence arrives.
+
+![The board, grouped by status](images/board.png)
+
+Everything lives in ordinary note properties, so search, Dataview and Bases keep working, and your notes stay readable if you remove the plugin.
+
+## Get started
+
+1. Run **New idea** from the command palette. To use a note you already have, run **Add this note to the ledger as an idea**.
+2. From an idea, run **Add evidence for this idea** or **Add evidence against this idea**. Selected text becomes the evidence. To use an existing note as evidence, open it and run **Link this note as evidence**.
+3. Run **Open shelf** to see where everything stands, and **Record verdict** when you've made up your mind.
+
+Choose folders, an idea template, the stale age and board stages in the plugin's settings.
+
+## Privacy
+
+Idea Ledger is free, works offline and needs no account. It makes no network requests and collects no data.
 
 ## Note format
 
@@ -54,12 +75,21 @@ The board shows ideas as cards you drag between columns, or move with the Move b
 
 Ideas in a stage called Building or Testing get an idle note after 14 days without being touched.
 
+## Install manually
+
+Download `main.js`, `manifest.json` and `styles.css` from the latest release into `<vault>/.obsidian/plugins/idea-ledger/`, then enable Idea Ledger under Community plugins.
+
 ## Development
 
 ```bash
 npm install
+npm run lint
 npm test
 npm run build
 ```
 
-To try it, copy `main.js`, `manifest.json` and `styles.css` into `<vault>/.obsidian/plugins/idea-ledger/` and enable the plugin.
+To release, update the version in `manifest.json`, `package.json` and `versions.json`, then push a tag with the same version number. GitHub Actions builds the files into a draft release for you to check and publish.
+
+## License
+
+[MIT](LICENSE)
