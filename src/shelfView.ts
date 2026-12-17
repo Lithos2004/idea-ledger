@@ -1,11 +1,11 @@
 import { ItemView, type WorkspaceLeaf } from "obsidian";
 import { ageInDays, relativeDay, today, type Day } from "./core/dates";
-import { DEFAULT_FILTER, filterIdeas, type Basis, type ShelfFilter, type Window } from "./core/filter";
+import { filterIdeas, type Basis, type ShelfFilter, type Window } from "./core/filter";
 import { STATUSES, type Idea } from "./core/ledger";
+import { capitalize } from "./core/text";
 import type IdeaLedgerPlugin from "./main";
-import { addNoteLink, addStatusSelect, capitalize } from "./ui";
-
-export const SHELF_VIEW = "idea-ledger-shelf";
+import { addNoteLink, addStatusSelect } from "./ui";
+import { SHELF_VIEW, addViewSwitch } from "./viewSwitch";
 
 const WINDOWS: Record<Window, string> = {
   "7": "Last 7 days",
@@ -22,13 +22,14 @@ const BASES: Record<Basis, string> = {
 const COLUMNS = ["Idea", "Status", "Verdict", "Evidence", "Stale", "Last touched", "Checked"];
 
 export class ShelfView extends ItemView {
-  private readonly filter: ShelfFilter = { ...DEFAULT_FILTER, statuses: [...DEFAULT_FILTER.statuses] };
+  private readonly filter: ShelfFilter;
   private tagSelect!: HTMLSelectElement;
   private resultsEl!: HTMLElement;
   private editing = false;
 
   constructor(leaf: WorkspaceLeaf, private readonly plugin: IdeaLedgerPlugin) {
     super(leaf);
+    this.filter = plugin.shelfFilter;
   }
 
   getViewType(): string {
@@ -46,6 +47,7 @@ export class ShelfView extends ItemView {
   async onOpen(): Promise<void> {
     this.contentEl.empty();
     this.contentEl.addClass("idea-ledger-shelf");
+    addViewSwitch(this.contentEl, this.leaf, SHELF_VIEW);
     this.renderToolbar(this.contentEl.createDiv({ cls: "idea-ledger-toolbar" }));
     this.resultsEl = this.contentEl.createDiv();
     this.registerEvent(this.plugin.index.onChanged(() => this.refresh()));
@@ -71,14 +73,14 @@ export class ShelfView extends ItemView {
     });
     const range = bar.createSpan({ cls: "idea-ledger-range" });
     for (const key of ["from", "to"] as const) {
-      const input = range.createEl("input", { type: "date", attr: { "aria-label": capitalize(key) } });
+      const input = range.createEl("input", { type: "date", value: filter[key], attr: { "aria-label": capitalize(key) } });
       input.addEventListener("change", () => {
         filter[key] = input.value;
         this.refresh();
       });
       if (key === "from") range.createSpan({ text: "to" });
     }
-    range.hide();
+    range.toggle(filter.window === "custom");
     select("Date basis", BASES, filter.basis, (value) => (filter.basis = value));
 
     this.tagSelect = bar.createEl("select", { cls: "dropdown", attr: { "aria-label": "Tag" } });
@@ -89,6 +91,7 @@ export class ShelfView extends ItemView {
 
     const search = bar.createEl("input", {
       type: "search",
+      value: filter.text,
       placeholder: "Search title and verdict",
       attr: { "aria-label": "Search title and verdict" },
     });

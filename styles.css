@@ -155,3 +155,105 @@ button.idea-ledger-muted,
   font-size: var(--font-ui-smaller);
   gap: var(--size-4-2);
 }
+
+.idea-ledger-board {
+  display: flex;
+  flex-direction: column;
+}
+
+.idea-ledger-board-columns {
+  display: flex;
+  flex: 1;
+  gap: var(--size-4-3);
+  min-height: 0;
+  overflow: auto;
+}
+
+.idea-ledger-column {
+  background-color: var(--background-secondary);
+  border: 1px solid transparent;
+  border-radius: var(--radius-m);
+  flex: 1 0 13em;
+  height: fit-content;
+  max-width: 22em;
+  min-height: 100%;
+  padding: var(--size-4-3);
+}
+
+.idea-ledger-column.is-drop-target {
+  border-color: var(--interactive-accent);
+}
+
+.idea-ledger-column h4 {
+  margin: 0 0 var(--size-4-3);
+}
+
+.idea-ledger-cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2);
+}
+
+.idea-ledger-card {
+  background-color: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  font-size: var(--font-ui-small);
+  gap: var(--size-4-1);
+  overflow-wrap: anywhere;
+  padding: var(--size-4-3);
+}
+
+.idea-ledger-card:hover,
+.idea-ledger-card:focus-visible {
+  border-color: var(--background-modifier-border-focus);
+}
+
+.idea-ledger-card.is-dragging {
+  opacity: 0.5;
+}
+
+.idea-ledger-card-header {
+  align-items: flex-start;
+  display: flex;
+  gap: var(--size-4-2);
+  justify-content: space-between;
+}
+
+.idea-ledger-card-title {
+  font-size: var(--font-ui-medium);
+  font-weight: var(--font-semibold);
+}
+
+button.idea-ledger-move {
+  flex-shrink: 0;
+  font-size: var(--font-ui-smaller);
+  height: auto;
+  padding: var(--size-2-1) var(--size-4-2);
+}
+
+.idea-ledger-switch {
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--button-radius);
+  display: flex;
+  flex-shrink: 0;
+  margin-bottom: var(--size-4-3);
+  overflow: hidden;
+  width: fit-content;
+}
+
+.idea-ledger-switch button {
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--text-muted);
+}
+
+.idea-ledger-switch button[aria-pressed="true"] {
+  background-color: var(--background-modifier-active-hover);
+  color: var(--text-normal);
+  font-weight: var(--font-semibold);
+}

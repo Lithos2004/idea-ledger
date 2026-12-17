@@ -1,11 +1,14 @@
 import { MarkdownView, Notice, Platform, Plugin, TFile, type Menu } from "obsidian";
 import { LedgerActions } from "./actions";
+import { BoardView, type Grouping } from "./boardView";
+import { DEFAULT_FILTER, type ShelfFilter } from "./core/filter";
 import type { Idea, Side } from "./core/ledger";
 import { DETAIL_VIEW, DetailView } from "./detailView";
 import { LedgerIndex } from "./index";
 import { IdeaPickerModal, PromptModal, SideModal, StageModal } from "./modals";
 import { DEFAULT_SETTINGS, LedgerSettingTab, type LedgerData } from "./settings";
-import { SHELF_VIEW, ShelfView } from "./shelfView";
+import { ShelfView } from "./shelfView";
+import { BOARD_VIEW, SHELF_VIEW, type LedgerView } from "./viewSwitch";
 
 interface NoteCommand {
   id: string;
@@ -17,6 +20,9 @@ interface NoteCommand {
 
 export default class IdeaLedgerPlugin extends Plugin {
   data: LedgerData = { settings: { ...DEFAULT_SETTINGS }, selfWrites: {} };
+  /** Kept until Obsidian closes, so switching views doesn't reset them. */
+  readonly shelfFilter: ShelfFilter = { ...DEFAULT_FILTER, statuses: [...DEFAULT_FILTER.statuses] };
+  boardGrouping: Grouping = "status";
   index!: LedgerIndex;
   actions!: LedgerActions;
 
@@ -30,9 +36,11 @@ export default class IdeaLedgerPlugin extends Plugin {
     this.actions = new LedgerActions(this);
 
     this.registerView(SHELF_VIEW, (leaf) => new ShelfView(leaf, this));
+    this.registerView(BOARD_VIEW, (leaf) => new BoardView(leaf, this));
     this.registerView(DETAIL_VIEW, (leaf) => new DetailView(leaf, this));
     this.addSettingTab(new LedgerSettingTab(this));
-    this.addRibbonIcon("library", "Open idea shelf", () => this.actions.run(this.openShelf()));
+    this.addRibbonIcon("library", "Open idea shelf", () => this.actions.run(this.openView(SHELF_VIEW)));
+    this.addRibbonIcon("square-kanban", "Open idea board", () => this.actions.run(this.openView(BOARD_VIEW)));
     this.addCommands();
     this.app.workspace.onLayoutReady(() => this.addChild(this.index));
   }
@@ -55,11 +63,11 @@ export default class IdeaLedgerPlugin extends Plugin {
     this.actions.run(this.saveLedgerData());
   }
 
-  async openShelf(): Promise<void> {
+  async openView(type: LedgerView): Promise<void> {
     const { workspace } = this.app;
-    const existing = workspace.getLeavesOfType(SHELF_VIEW)[0];
+    const existing = workspace.getLeavesOfType(type)[0];
     const leaf = existing ?? workspace.getLeaf("tab");
-    if (!existing) await leaf.setViewState({ type: SHELF_VIEW, active: true });
+    if (!existing) await leaf.setViewState({ type, active: true });
     await workspace.revealLeaf(leaf);
   }
 
@@ -96,7 +104,8 @@ export default class IdeaLedgerPlugin extends Plugin {
   }
 
   private addCommands(): void {
-    this.addCommand({ id: "open-shelf", name: "Open shelf", callback: () => this.actions.run(this.openShelf()) });
+    this.addCommand({ id: "open-shelf", name: "Open shelf", callback: () => this.actions.run(this.openView(SHELF_VIEW)) });
+    this.addCommand({ id: "open-board", name: "Open board", callback: () => this.actions.run(this.openView(BOARD_VIEW)) });
     this.addCommand({ id: "new-idea", name: "New idea", callback: () => this.promptNewIdea() });
 
     const commands = this.noteCommands();
@@ -185,7 +194,7 @@ export default class IdeaLedgerPlugin extends Plugin {
         appliesTo: (file) => isIdea(file) && this.index.get(file.path)?.status === "active",
         run: (file) =>
           withIdea(file, (idea) =>
-            new StageModal(this.app, idea, (stage, nextStep) =>
+            new StageModal(this.app, idea, this.data.settings.stages, (stage, nextStep) =>
               this.actions.run(this.actions.setStageAndNextStep(file, stage, nextStep)),
             ).open(),
           ),

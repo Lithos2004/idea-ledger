@@ -1,4 +1,5 @@
 import { PluginSettingTab, Setting } from "obsidian";
+import { DEFAULT_STAGES, parseStages } from "./core/board";
 import type { SelfWrite } from "./core/selfWrites";
 import type IdeaLedgerPlugin from "./main";
 
@@ -7,6 +8,7 @@ export interface LedgerSettings {
   evidenceFolder: string;
   ideaTemplate: string;
   staleAfterDays: number;
+  stages: string[];
 }
 
 export interface LedgerData {
@@ -19,6 +21,7 @@ export const DEFAULT_SETTINGS: LedgerSettings = {
   evidenceFolder: "Ideas/Evidence",
   ideaTemplate: "",
   staleAfterDays: 180,
+  stages: [...DEFAULT_STAGES],
 };
 
 export class LedgerSettingTab extends PluginSettingTab {
@@ -54,6 +57,22 @@ export class LedgerSettingTab extends PluginSettingTab {
           this.plugin.index.invalidate();
         });
       });
+
+    new Setting(containerEl)
+      .setName("Stages")
+      .setDesc(
+        "Columns for active ideas on the board, separated by commas. Renaming one here doesn't change your notes: ideas with the old name keep their own column until you move them.",
+      )
+      .addText((text) =>
+        text
+          .setPlaceholder(DEFAULT_STAGES.join(", "))
+          .setValue(settings.stages.join(", "))
+          .onChange(async (value) => {
+            settings.stages = parseStages(value);
+            await this.plugin.saveLedgerData();
+            this.plugin.index.invalidate();
+          }),
+      );
   }
 
   private addText(

@@ -1,9 +1,6 @@
 import { Keymap, type App } from "obsidian";
 import { STATUSES, type Idea, type Status } from "./core/ledger";
-
-export function capitalize(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}
+import { capitalize } from "./core/text";
 
 export function addNoteLink(parent: HTMLElement, app: App, path: string, text: string): HTMLElement {
   const link = parent.createEl("a", { text, cls: "idea-ledger-link", href: "#" });

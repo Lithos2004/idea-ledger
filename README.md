@@ -33,9 +33,20 @@ stale_after: 90d         # optional: 90d, 6w, 6m, 1y or never
 ## How dates work
 
 - **Last touched** is the later of the last edit and `last_surfaced`. Changes the plugin makes, including status and verdict changes, don't count as edits.
-- **Surfacing** happens when you run Mark surfaced, add or link evidence, or create or add an idea. Opening a note doesn't count.
+- **Surfacing** happens when you run Mark surfaced, add or link evidence, move a card on the board, or create or add an idea. Opening a note doesn't count.
 - **New** evidence was linked on a later day than `last_checked`. Dates have no time, so evidence added later on the day you record a verdict isn't marked new.
 - Editing a verdict on the shelf only rewords it. **Record verdict** also sets `last_checked`.
+
+## Board
+
+Use the Shelf / Board switch at the top of either view to flip between them.
+
+The board shows ideas as cards you drag between columns, or move with the Move button.
+
+- **By status** shows every idea. A status the plugin doesn't know appears under Exploring, with its original name on the card.
+- **By stage** shows active ideas only. You can change the stages in settings.
+
+Ideas in a stage called Building or Testing get an idle note after 14 days without being touched.
 
 ## Development
 

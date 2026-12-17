@@ -30,3 +30,7 @@ export function fileNameFrom(text: string): string {
     .slice(0, MAX_FILE_NAME)
     .replace(/^[.\s]+|[.\s]+$/g, "");
 }
+
+export function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}

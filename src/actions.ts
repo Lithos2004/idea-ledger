@@ -124,6 +124,22 @@ export class LedgerActions {
     });
   }
 
+  /** Moves a card on the board, which also surfaces the idea. */
+  async moveToStatus(idea: TFile, status: Status): Promise<void> {
+    await this.write(idea, (fm) => {
+      fm.status = status;
+      fm.last_surfaced = formatDay(today());
+    });
+  }
+
+  async moveToStage(idea: TFile, stage: string): Promise<void> {
+    await this.write(idea, (fm) => {
+      if (stage) fm.stage = stage;
+      else delete fm.stage;
+      fm.last_surfaced = formatDay(today());
+    });
+  }
+
   async setStageAndNextStep(idea: TFile, stage: string, nextStep: string): Promise<void> {
     await this.write(idea, (fm) => {
       if (stage) fm.stage = stage;

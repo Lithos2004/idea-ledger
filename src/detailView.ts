@@ -1,10 +1,10 @@
 import { ItemView, TFile, type ViewStateResult, type WorkspaceLeaf } from "obsidian";
 import { relativeDay, today, type Day } from "./core/dates";
 import type { Evidence, Idea, Side } from "./core/ledger";
-import { summarize } from "./core/text";
+import { capitalize, summarize } from "./core/text";
 import type IdeaLedgerPlugin from "./main";
 import { stageOptions } from "./modals";
-import { addNoteLink, addStatusSelect, capitalize } from "./ui";
+import { addNoteLink, addStatusSelect } from "./ui";
 
 export const DETAIL_VIEW = "idea-ledger-detail";
 
@@ -76,7 +76,7 @@ export class DetailView extends ItemView {
     addStatusSelect(controls, idea, (status) => actions.run(actions.setStatus(actions.file(idea.path), status)));
     if (idea.status === "active") {
       const stage = controls.createEl("select", { cls: "dropdown", attr: { "aria-label": "Stage" } });
-      for (const option of stageOptions(idea.stage)) stage.createEl("option", { value: option, text: option || "No stage" });
+      for (const option of stageOptions(this.plugin.data.settings.stages, idea.stage)) stage.createEl("option", { value: option, text: option || "No stage" });
       stage.value = idea.stage;
       stage.addEventListener("change", () => actions.run(actions.setStage(actions.file(idea.path), stage.value)));
     }

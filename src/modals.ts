@@ -1,8 +1,6 @@
 import { FuzzySuggestModal, Modal, Setting, type App } from "obsidian";
 import type { Idea, Side } from "./core/ledger";
 
-export const STAGES = ["Next", "Building", "Testing", "Paused", "Shipped"];
-
 interface PromptOptions {
   title: string;
   placeholder: string;
@@ -89,7 +87,12 @@ export class SideModal extends Modal {
 }
 
 export class StageModal extends Modal {
-  constructor(app: App, private readonly idea: Idea, private readonly onSubmit: (stage: string, nextStep: string) => void) {
+  constructor(
+    app: App,
+    private readonly idea: Idea,
+    private readonly stages: string[],
+    private readonly onSubmit: (stage: string, nextStep: string) => void,
+  ) {
     super(app);
   }
 
@@ -97,7 +100,7 @@ export class StageModal extends Modal {
     let { stage, nextStep } = this.idea;
     this.titleEl.setText(`Stage for "${this.idea.title}"`);
     new Setting(this.contentEl).setName("Stage").addDropdown((dropdown) => {
-      for (const option of stageOptions(stage)) dropdown.addOption(option, option || "None");
+      for (const option of stageOptions(this.stages, stage)) dropdown.addOption(option, option || "None");
       dropdown.setValue(stage).onChange((value) => (stage = value));
     });
     new Setting(this.contentEl)
@@ -120,6 +123,6 @@ export class StageModal extends Modal {
 }
 
 /** The stages to offer, keeping a custom one already written in the note. */
-export function stageOptions(current: string): string[] {
-  return ["", ...STAGES, ...(current && !STAGES.includes(current) ? [current] : [])];
+export function stageOptions(stages: string[], current: string): string[] {
+  return ["", ...stages, ...(current && !stages.includes(current) ? [current] : [])];
 }
